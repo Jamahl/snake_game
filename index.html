@@ -49,22 +49,18 @@
               <select id="speedSelect">
                 <option value="140">Drift</option>
                 <option value="110" selected>Normal</option>
+                <option value="95">Hardline</option>
                 <option value="85">Overdrive</option>
-              </select>
-            </label>
-            <label>
-              <span>Difficulty</span>
-              <select id="difficultySelect">
-                <option value="chill">Chill</option>
-                <option value="standard" selected>Standard</option>
-                <option value="hard">Hard</option>
-                <option value="surge">Surge</option>
-                <option value="custom">Custom</option>
+                <option value="80">Surge</option>
               </select>
             </label>
             <label>
               <span>Wrap</span>
               <input id="wrapToggle" type="checkbox" />
+            </label>
+            <label>
+              <span>Light Mode</span>
+              <input id="themeToggle" type="checkbox" />
             </label>
             <label>
               <span>Sound</span>
@@ -84,7 +80,7 @@
         <section class="arena">
           <div class="scanline"></div>
           <canvas id="gameCanvas" aria-label="Snake game canvas"></canvas>
-          <div class="overlay" id="overlay">
+          <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="false">
             <div class="overlay-card">
               <h2 id="overlayTitle">Ready</h2>
               <p id="overlayText">Press Start or Space to initiate the protocol.</p>

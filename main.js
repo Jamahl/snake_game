@@ -16,8 +16,8 @@ const overlayTitle = document.getElementById("overlayTitle");
 const overlayText = document.getElementById("overlayText");
 const overlayBtn = document.getElementById("overlayBtn");
 const speedSelect = document.getElementById("speedSelect");
-const difficultySelect = document.getElementById("difficultySelect");
 const wrapToggle = document.getElementById("wrapToggle");
+const themeToggle = document.getElementById("themeToggle");
 const soundToggle = document.getElementById("soundToggle");
 
 const GRID_SIZE = 24;
@@ -36,7 +36,6 @@ const state = {
   gameOver: false,
   wrap: false,
   speed: Number(speedSelect.value),
-  difficulty: "standard",
   soundOn: soundToggle.checked,
   score: 0,
   energy: 0,
@@ -49,14 +48,36 @@ const state = {
   elapsed: 0,
 };
 
-const DIFFICULTY_PRESETS = {
-  chill: { speed: 140, wrap: true, label: "Chill" },
-  standard: { speed: 110, wrap: false, label: "Standard" },
-  hard: { speed: 95, wrap: false, label: "Hard" },
-  surge: { speed: 80, wrap: false, label: "Surge" },
-};
-
 let audioCtx = null;
+const THEME_KEY = "nsp_theme";
+let canvasFill = "rgba(6, 10, 22, 0.85)";
+let gridLine = "rgba(94, 243, 255, 0.07)";
+
+function syncCanvasTheme() {
+  const computed = getComputedStyle(document.documentElement);
+  const fill = computed.getPropertyValue("--canvas-fill").trim();
+  const grid = computed.getPropertyValue("--grid-line").trim();
+  canvasFill = fill || canvasFill;
+  gridLine = grid || gridLine;
+}
+
+function applyTheme(theme) {
+  const resolved = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = resolved;
+  themeToggle.checked = resolved === "light";
+  localStorage.setItem(THEME_KEY, resolved);
+  syncCanvasTheme();
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved) {
+    applyTheme(saved);
+    return;
+  }
+  const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  applyTheme(prefersLight ? "light" : "dark");
+}
 
 function initAudio() {
   if (!audioCtx) {
@@ -141,9 +162,8 @@ function updateHUD() {
   lengthEl.textContent = state.snake.length;
   energyEl.textContent = state.energy;
   statusEl.textContent = state.running ? (state.paused ? "Paused" : "Active") : "Idle";
-  const presetLabel = DIFFICULTY_PRESETS[state.difficulty]?.label;
   const speedLabel = speedSelect.options[speedSelect.selectedIndex]?.text || "Custom";
-  modeEl.textContent = presetLabel || speedLabel || "Custom";
+  modeEl.textContent = `${speedLabel}${state.wrap ? " + Wrap" : ""}`;
 }
 
 function showOverlay(title, text, buttonLabel) {
@@ -151,10 +171,13 @@ function showOverlay(title, text, buttonLabel) {
   overlayText.textContent = text;
   overlayBtn.textContent = buttonLabel;
   overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-hidden", "false");
+  overlayBtn.focus();
 }
 
 function hideOverlay() {
   overlay.classList.add("hidden");
+  overlay.setAttribute("aria-hidden", "true");
 }
 
 function setRunning() {
@@ -253,7 +276,7 @@ function step() {
 
 function drawGrid(cellSize, offsetX, offsetY) {
   ctx.save();
-  ctx.strokeStyle = "rgba(94, 243, 255, 0.07)";
+  ctx.strokeStyle = gridLine;
   ctx.lineWidth = 1;
   for (let x = 0; x <= GRID_SIZE; x += 1) {
     ctx.beginPath();
@@ -316,7 +339,7 @@ function draw() {
   const offsetX = Math.floor((width - cellSize * GRID_SIZE) / 2);
   const offsetY = Math.floor((height - cellSize * GRID_SIZE) / 2);
 
-  ctx.fillStyle = "rgba(6, 10, 22, 0.85)";
+  ctx.fillStyle = canvasFill;
   ctx.fillRect(0, 0, width, height);
 
   drawGrid(cellSize, offsetX, offsetY);
@@ -344,28 +367,16 @@ function loop(timestamp) {
 
 speedSelect.addEventListener("change", (event) => {
   state.speed = Number(event.target.value);
-  state.difficulty = "custom";
-  difficultySelect.value = "custom";
-  updateHUD();
-});
-
-difficultySelect.addEventListener("change", (event) => {
-  const key = event.target.value;
-  const preset = DIFFICULTY_PRESETS[key];
-  if (!preset) return;
-  state.difficulty = key;
-  state.speed = preset.speed;
-  state.wrap = preset.wrap;
-  speedSelect.value = String(preset.speed);
-  wrapToggle.checked = preset.wrap;
   updateHUD();
 });
 
 wrapToggle.addEventListener("change", (event) => {
   state.wrap = event.target.checked;
-  state.difficulty = "custom";
-  difficultySelect.value = "custom";
   updateHUD();
+});
+
+themeToggle.addEventListener("change", (event) => {
+  applyTheme(event.target.checked ? "light" : "dark");
 });
 
 soundToggle.addEventListener("change", (event) => {
@@ -378,7 +389,11 @@ startBtn.addEventListener("click", () => {
     setRunning();
     return;
   }
-  if (!state.running) setRunning();
+  if (!state.running) {
+    setRunning();
+    return;
+  }
+  if (state.paused) togglePause();
 });
 
 pauseBtn.addEventListener("click", () => {
@@ -403,6 +418,7 @@ window.addEventListener("keydown", handleInput);
 window.addEventListener("resize", resizeCanvas);
 
 resizeCanvas();
+initTheme();
 resetGame();
 bestEl.textContent = state.best;
 requestAnimationFrame(loop);
