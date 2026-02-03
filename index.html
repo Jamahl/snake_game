@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Serpent Protocol</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">NSP</div>
+          <div>
+            <h1>Neon Serpent Protocol</h1>
+            <p>Futuristic snake run inside a synth grid.</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="label">Score</span>
+            <span class="value" id="score">0</span>
+          </div>
+          <div class="stat">
+            <span class="label">Best</span>
+            <span class="value" id="best">0</span>
+          </div>
+          <div class="stat">
+            <span class="label">Mode</span>
+            <span class="value" id="mode">Normal</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Control Deck</h2>
+            <p>Quick commands for the run.</p>
+          </div>
+          <div class="controls">
+            <button id="startBtn" class="primary">Start</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="resetBtn">Reset</button>
+          </div>
+          <div class="settings">
+            <label>
+              <span>Speed</span>
+              <select id="speedSelect">
+                <option value="140">Drift</option>
+                <option value="110" selected>Normal</option>
+                <option value="85">Overdrive</option>
+              </select>
+            </label>
+            <label>
+              <span>Difficulty</span>
+              <select id="difficultySelect">
+                <option value="chill">Chill</option>
+                <option value="standard" selected>Standard</option>
+                <option value="hard">Hard</option>
+                <option value="surge">Surge</option>
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+            <label>
+              <span>Wrap</span>
+              <input id="wrapToggle" type="checkbox" />
+            </label>
+            <label>
+              <span>Sound</span>
+              <input id="soundToggle" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="tips">
+            <h3>Field Notes</h3>
+            <ul>
+              <li>Use arrow keys or WASD.</li>
+              <li>Space toggles start/pause.</li>
+              <li>Collect energy cores to grow.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="arena">
+          <div class="scanline"></div>
+          <canvas id="gameCanvas" aria-label="Snake game canvas"></canvas>
+          <div class="overlay" id="overlay">
+            <div class="overlay-card">
+              <h2 id="overlayTitle">Ready</h2>
+              <p id="overlayText">Press Start or Space to initiate the protocol.</p>
+              <button id="overlayBtn" class="primary">Launch</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel telemetry">
+          <div class="panel-header">
+            <h2>Telemetry</h2>
+            <p>Live hull diagnostics.</p>
+          </div>
+          <div class="telemetry-grid">
+            <div>
+              <span class="label">Length</span>
+              <span class="value" id="length">3</span>
+            </div>
+            <div>
+              <span class="label">Energy</span>
+              <span class="value" id="energy">0</span>
+            </div>
+            <div>
+              <span class="label">Grid</span>
+              <span class="value">24 x 24</span>
+            </div>
+            <div>
+              <span class="label">Status</span>
+              <span class="value" id="status">Idle</span>
+            </div>
+          </div>
+          <div class="note">
+            Neon Serpent Protocol simulates a clean neural loop. Avoid self-collision.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
